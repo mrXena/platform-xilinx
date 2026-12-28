@@ -10,5 +10,6 @@ repository = "https://github.com/mrXena/platform-xilinx"
 exclusive = "platform"
 
 [files]
+"README.md" = "platform/README.md"
 "include/platform" = "include/mrX/platform"
 "platform" = "platform"

@@ -1,5 +1,9 @@
 # Zynq-7000 平台适配
 
+安装后可在 mrX 根目录下的 `platform/README.md` 离线查阅本包说明。
+示例跟随 `main` 分支；可复现构建请将 `main` 换成已验证的完整提交 ID。
+用 `python scripts package status xilinx,zynq7000 --check` 检查安装文件。切换平台前先卸载当前平台包。
+
 本平台面向 **CPU0 的 classic Vitis Standalone BSP**。板级工程负责启动代码、向量表、PS
 时钟、MIO/EMIO
 复用和所需的 PL 配置。mrX 接管 GIC 的 IRQ 异常入口、Cortex-A9 私有定时器和绑定到
@@ -11,12 +15,12 @@ BSP 驱动并行操作这些资源。同一外设的调用由上层串行化。�
 
 CI 使用 AMD/Xilinx 发布的 ZedBoard CPU0 classic BSP 头文件检查平台编译（PR、push
 与默认手动运行使用固定版本，每日定时与 `--upstream-sdk` 检查官方仓库默认分支最新
-`HEAD`）；本地命令见 [CI 说明](../ci/README.md)。
+`HEAD`）；本地命令见 [CI 说明](https://github.com/mrXena/platform-xilinx/blob/main/ci/README.md)。
 
 1. 在包含 `scripts/__main__.py` 的 mrX 目录安装平台并生成配置：
 
    ```powershell
-   python scripts package install https://github.com/mrXena/platform-xilinx.git --ref v1.0.0 --path zynq7000
+   python scripts package install https://github.com/mrXena/platform-xilinx.git --ref main --path zynq7000
    python ./scripts kconfig
    ```
 
