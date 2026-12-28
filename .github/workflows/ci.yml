@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '16 1 * * *'
+  workflow_dispatch:
+    inputs:
+      upstream_sdk:
+        description: Check the official SDK default branch
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(github.event_name == 'pull_request' && '["zed"]' || '["zed"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: package
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: mrXena/mrX
+          ref: ${{ vars.MRX_CI_REF || '47cd2d298b54f0cd010b5d98990246eb10e4a3e6' }}
+          path: framework
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Install constrained dependencies
+        run: |
+          python -m pip install --only-binary=:all: -c framework/ci/constraints.txt -r framework/scripts/requirements.txt
+      - name: Install ARM GCC
+        run: |
+          sudo apt-get -o Acquire::Retries=5 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=5 -o Acquire::https::Timeout=30 install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Test current package checkout
+        shell: bash
+        env:
+          SDK_FLAGS: ${{ (github.event_name == 'schedule' || inputs.upstream_sdk) && '--upstream-sdk' || '' }}
+        run: python package/ci/run.py --mrx framework --job "${{ matrix.job }}" ${SDK_FLAGS:+"$SDK_FLAGS"}
