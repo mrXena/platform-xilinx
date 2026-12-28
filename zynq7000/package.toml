@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "ZYNQ7000 platform support for mrX"
 authors = ["MacRsh"]
 license = "Apache-2.0"
-repository = "https://github.com/Mac-Rsh/mrX-platform-xilinx"
+repository = "https://github.com/mrXena/platform-xilinx"
 
 [install]
 exclusive = "platform"
