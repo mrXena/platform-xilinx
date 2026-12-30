@@ -106,7 +106,7 @@ static mr_irq_return_t ttc_irq(mr_uint32_t irq, void *owner) {
         ttc_idle(priv);
         priv->notify = MR_FALSE;
         __asm__ volatile ("dsb sy" : : : "memory");
-        return MR_IRQ_HANDLED;
+        return MR_IRQ_RETURN_HANDLED;
     }
 
     /* Handle interval match interrupt */
@@ -122,9 +122,9 @@ static mr_irq_return_t ttc_irq(mr_uint32_t irq, void *owner) {
         if (priv->notify) {
             mr_tmr_event_raise(drv, MR_TMR_WAIT_TIMEOUT);
         }
-        return MR_IRQ_HANDLED;
+        return MR_IRQ_RETURN_HANDLED;
     }
-    return MR_IRQ_NONE;
+    return MR_IRQ_RETURN_NONE;
 }
 
 static mr_err_t ttc_configure(const mr_driver_t *drv,

@@ -158,7 +158,7 @@ static mr_irq_return_t clock_timer_irq(mr_uint32_t irq, void *owner) {
 
     /* Check timer state */
     if (!XScuTimer_IsExpired(timer)) {
-        return MR_IRQ_NONE;
+        return MR_IRQ_RETURN_NONE;
     }
 
     /* Clear the timer interrupt */
@@ -177,7 +177,7 @@ static mr_irq_return_t clock_timer_irq(mr_uint32_t irq, void *owner) {
         mr_clock_increase(ticks);
         elapsed -= ticks;
     }
-    return MR_IRQ_HANDLED;
+    return MR_IRQ_RETURN_HANDLED;
 }
 
 static void clock_start(void) {

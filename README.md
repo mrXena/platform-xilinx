@@ -5,15 +5,15 @@
   <a href="https://github.com/mrXena/platform-xilinx/network/members"><img src="https://img.shields.io/github/forks/mrXena/platform-xilinx?style=flat-square&logo=github&label=GitHub%20Forks" alt="GitHub forks"></a>
   <a href="https://github.com/mrXena/platform-xilinx/actions/workflows/ci.yml"><img src="https://github.com/mrXena/platform-xilinx/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/Language-C11-00599C?style=flat-square" alt="C11">
-  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/Language-C99-00599C?style=flat-square" alt="Language">
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
 </p>
 
 简体中文 | [English](README_en.md)
 
 在 Zynq-7000 Cortex-A9 CPU0 上使用 [mrX](https://github.com/mrXena/mrX) 的平台包。适用于 classic Vitis Standalone BSP，板级工程负责 PS 初始化和 MIO/EMIO 复用。当前不支持 SDT、AMP 或多核协同。
 
-[快速开始](#快速开始) · [支持范围](#支持范围) · [本地验证](#本地验证与持续集成) · [文档导航](#文档导航)
+[支持范围](#支持范围) · [快速开始](#快速开始) · [外设指南](#外设指南) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
 
 ## 架构概览
 
@@ -32,24 +32,25 @@ Application -> mrX kernel / driver APIs
 ```text
 platform-xilinx/
 ├── zynq7000/
-│   ├── package.toml       安装清单
-│   ├── README.md          随包安装的移植手册
-│   ├── include/platform/  Kconfig + mr_platform.h
-│   └── platform/          platform.c + port/ + drivers/
-├── ci/zynq7000/           SDK 编译脚本与板级样例
-└── ci/run.py              本地测试入口
+│   ├── package.toml       # 安装清单
+│   ├── README.md          # 随包安装的移植手册
+│   ├── include/platform/  # Kconfig + mr_platform.h
+│   └── platform/          # platform.c + port/ + drivers/
+├── documents/             # 文档目录
+├── ci/zynq7000/           # SDK 编译脚本与板级样例
+└── ci/run.py              # 本地测试入口
 ```
 
 ## 支持范围
 
-| 模块 | Zynq-7000 |
-|---|---|
-| 中断 | GIC 统一管理 IRQ 异常入口；共享外设中断支持高电平与上升沿 |
-| 时钟 | Cortex-A9 私有定时器产生 tick；全局定时器提供高分辨率时基与忙等 |
-| 片上外设 | PS GPIO、UART、I2C、SPI、TTC、SCU 看门狗、XADC |
-| 诊断 | 使用 BSP `STDOUT_BASEADDRESS` 指向的 PS UART，需为控制台保留该实例 |
+| 模块     | Zynq-7000                                                          |
+|----------|--------------------------------------------------------------------|
+| 中断     | GIC 统一管理 IRQ 异常入口；共享外设中断支持高电平与上升沿          |
+| 时钟     | Cortex-A9 私有定时器产生 tick；全局定时器提供高分辨率时基与忙等    |
+| 片上外设 | PS GPIO、UART、I2C、SPI、TTC、SCU 看门狗、XADC                     |
+| 诊断     | 使用 BSP `STDOUT_BASEADDRESS` 指向的 PS UART，需为控制台保留该实例 |
 
-具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始： [zed](ci/zynq7000/zed.hts)
+具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[zed](ci/zynq7000/zed.hts)
 
 ## 快速开始
 
@@ -83,8 +84,8 @@ python scripts kconfig
 
 ```dts
 gpio-0 {
-    compatible = "xlnx,zynq7000-gpio";
-    xlnx,bank = <0>;
+	compatible = "xlnx,zynq7000-gpio";
+	xlnx,bank = <0>;
 };
 ```
 
@@ -93,6 +94,12 @@ python scripts htc -i board.hts --require-binding --strict-bindings
 ```
 
 把 `include/` 加入搜索路径，将框架和安装后 `platform/` 下的源码纳入同一工程。使用 GNU ld 时，对实际链接脚本执行 `python scripts sections -i <脚本路径>`，保留原有内存布局。
+
+## 外设指南
+
+[Zynq-7000 平台手册](zynq7000/README.md)列出了各外设的 HardTree 属性、资源占用和使用限制。
+
+[片上驱动](zynq7000/README.md#片上驱动)
 
 ## 常见问题
 
@@ -114,8 +121,9 @@ python ci/run.py --mrx ../mrX --job zed
 
 ## 文档导航
 
+- [包与接入文档](documents/README.md)
 - [Zynq-7000 · 平台手册](zynq7000/README.md) · [Kconfig](zynq7000/include/platform/Kconfig) · [package.toml](zynq7000/package.toml)
-- [mrX · 工程接入](https://github.com/mrXena/mrX/blob/develop/document/usage.md) · [包管理](https://github.com/mrXena/mrX/blob/develop/document/scripts/package/package.md) · [平台移植契约](https://github.com/mrXena/mrX/blob/develop/document/platform/platform.md)
+- [mrX · 工程接入](https://github.com/mrXena/mrX/blob/develop/documents/usage.md) · [包管理](https://github.com/mrXena/mrX/blob/develop/documents/scripts/package/package.md) · [平台移植契约](https://github.com/mrXena/mrX/blob/develop/documents/platform/platform.md)
 - [测试矩阵与工具链](ci/README.md) · [GitHub Actions](https://github.com/mrXena/platform-xilinx/actions/workflows/ci.yml)
 
 ## 许可证

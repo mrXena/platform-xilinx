@@ -1,4 +1,5 @@
 name: CI
+
 on:
   push:
     branches: [main, develop]
@@ -22,12 +23,13 @@ permissions:
 
 jobs:
   test:
+    name: ${{ matrix.job }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        job: ${{ fromJSON(github.event_name == 'pull_request' && '["zed"]' || '["zed"]') }}
+        job: [zed]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -36,13 +38,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: mrXena/mrX
-          ref: ${{ vars.MRX_CI_REF || '4c4ca0cd2b9dea7d80bcafb8da9dbd8ad7fb531a' }}
+          ref: develop
           path: framework
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12.16'
-      - name: Install constrained dependencies
+          cache: pip
+          cache-dependency-path: |
+            framework/scripts/requirements.txt
+            framework/ci/constraints.txt
+      - name: Install Python dependencies
         run: |
           python -m pip install --only-binary=:all: -c framework/ci/constraints.txt -r framework/scripts/requirements.txt
       - name: Install ARM GCC

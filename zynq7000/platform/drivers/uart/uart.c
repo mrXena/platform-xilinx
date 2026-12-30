@@ -70,14 +70,14 @@ static mr_irq_return_t uart_irq(mr_uint32_t irq, void *owner) {
     pending = XUartPs_ReadReg(priv->base, XUARTPS_ISR_OFFSET)
             & XUartPs_ReadReg(priv->base, XUARTPS_IMR_OFFSET);
     if (pending == 0U) {
-        return MR_IRQ_NONE;
+        return MR_IRQ_RETURN_NONE;
     }
     if (!mr_driver_is_ready(drv)) {
         XUartPs_WriteReg(priv->base, XUARTPS_IDR_OFFSET, XUARTPS_IXR_MASK);
         XUartPs_WriteReg(priv->base, XUARTPS_ISR_OFFSET, pending);
         priv->events = 0U;
         __asm__ volatile ("dsb sy" : : : "memory");
-        return MR_IRQ_HANDLED;
+        return MR_IRQ_RETURN_HANDLED;
     }
     /* Clear sampled RX flags */
     XUartPs_WriteReg(priv->base, XUARTPS_ISR_OFFSET, pending);
@@ -98,7 +98,7 @@ static mr_irq_return_t uart_irq(mr_uint32_t irq, void *owner) {
     if (events != 0U) {
         mr_uart_event_raise(drv, events);
     }
-    return MR_IRQ_HANDLED;
+    return MR_IRQ_RETURN_HANDLED;
 }
 
 static mr_err_t uart_baud(mr_uint32_t clock_hz, mr_uint32_t baud,

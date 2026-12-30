@@ -184,7 +184,7 @@ static mr_irq_return_t gpio_irq(mr_uint32_t irq, void *owner) {
             }
         }
     }
-    return handled ? MR_IRQ_HANDLED : MR_IRQ_NONE;
+    return handled ? MR_IRQ_RETURN_HANDLED : MR_IRQ_RETURN_NONE;
 }
 
 static mr_err_t gpio_irq_init(const mr_driver_t *drv) {
