@@ -16,9 +16,9 @@ Zynq-7000 with a classic Vitis Standalone BSP. Board code initializes the PS and
 MIO/EMIO routing. SDT, AMP and multicore coordination are outside this port’s
 scope.
 
-[Capabilities](#capabilities) · [Quick start](#quick-start) · [Peripheral guide](#peripheral-guide) · [Troubleshooting](#troubleshooting) · [Local checks and CI](#local-checks-and-ci)
+[Quick Start](#quick-start) · [Documentation](documents/README.md) · [Local checks and CI](#local-checks-and-ci)
 
-## Architecture
+## Architecture Overview
 
 ```text
 Application -> mrX kernel / driver APIs
@@ -30,7 +30,19 @@ Application -> mrX kernel / driver APIs
              classic Vitis Standalone BSP / CPU0
 ```
 
-## Repository layout
+## Key Features
+
+| Area        | Zynq-7000                                                                                           |
+|-------------|-----------------------------------------------------------------------------------------------------|
+| Interrupts  | The GIC owns IRQ dispatch. Shared peripheral interrupts support high-level or rising-edge triggers. |
+| Time        | The private timer generates ticks. The global timer drives high-resolution time and busy waits.     |
+| Peripherals | PS GPIO, UART, I2C, SPI, TTC, SCU watchdog and XADC                                                 |
+| Diagnostics | Reserve the PS UART selected by BSP `STDOUT_BASEADDRESS` for the console.                           |
+
+Availability depends on the device, package, SDK and wiring. Start with a build
+fixture: [zed](ci/zynq7000/zed.hts)
+
+## Directory Structure
 
 ```text
 platform-xilinx/
@@ -44,19 +56,7 @@ platform-xilinx/
 └── ci/run.py              # Local CI entry point
 ```
 
-## Capabilities
-
-| Area        | Zynq-7000                                                                                           |
-|-------------|-----------------------------------------------------------------------------------------------------|
-| Interrupts  | The GIC owns IRQ dispatch. Shared peripheral interrupts support high-level or rising-edge triggers. |
-| Time        | The private timer generates ticks. The global timer drives high-resolution time and busy waits.     |
-| Peripherals | PS GPIO, UART, I2C, SPI, TTC, SCU watchdog and XADC                                                 |
-| Diagnostics | Reserve the PS UART selected by BSP `STDOUT_BASEADDRESS` for the console.                           |
-
-Availability depends on the device, package, SDK and wiring. Start with a build
-fixture: [zed](ci/zynq7000/zed.hts)
-
-## Quick start
+## Quick Start
 
 ### 1. Install the port
 
@@ -142,7 +142,7 @@ python ci/run.py --list
 python ci/run.py --mrx ../mrX --job zed
 ```
 
-## Documentation
+## Documentation Navigation
 
 - [Package and documentation index](documents/README.md)
 - [Zynq-7000 · Port guide (Chinese)](zynq7000/README.md) · [Kconfig](zynq7000/include/platform/Kconfig) · [package.toml](zynq7000/package.toml)

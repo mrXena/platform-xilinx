@@ -13,7 +13,7 @@
 
 在 Zynq-7000 Cortex-A9 CPU0 上使用 [mrX](https://github.com/mrXena/mrX) 的平台包。适用于 classic Vitis Standalone BSP，板级工程负责 PS 初始化和 MIO/EMIO 复用。当前不支持 SDT、AMP 或多核协同。
 
-[支持范围](#支持范围) · [快速开始](#快速开始) · [外设指南](#外设指南) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+[快速开始](#快速开始) · [文档目录](documents/README.md) · [本地验证与持续集成](#本地验证与持续集成)
 
 ## 架构概览
 
@@ -26,6 +26,17 @@ Application -> mrX kernel / driver APIs
                       |
              classic Vitis Standalone BSP / CPU0
 ```
+
+## 核心特性
+
+| 模块     | Zynq-7000                                                          |
+|----------|--------------------------------------------------------------------|
+| 中断     | GIC 统一管理 IRQ 异常入口；共享外设中断支持高电平与上升沿          |
+| 时钟     | Cortex-A9 私有定时器产生 tick；全局定时器提供高分辨率时基与忙等    |
+| 片上外设 | PS GPIO、UART、I2C、SPI、TTC、SCU 看门狗、XADC                     |
+| 诊断     | 使用 BSP `STDOUT_BASEADDRESS` 指向的 PS UART，需为控制台保留该实例 |
+
+具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[zed](ci/zynq7000/zed.hts)
 
 ## 目录结构
 
@@ -40,17 +51,6 @@ platform-xilinx/
 ├── ci/zynq7000/           # SDK 编译脚本与板级样例
 └── ci/run.py              # 本地测试入口
 ```
-
-## 支持范围
-
-| 模块     | Zynq-7000                                                          |
-|----------|--------------------------------------------------------------------|
-| 中断     | GIC 统一管理 IRQ 异常入口；共享外设中断支持高电平与上升沿          |
-| 时钟     | Cortex-A9 私有定时器产生 tick；全局定时器提供高分辨率时基与忙等    |
-| 片上外设 | PS GPIO、UART、I2C、SPI、TTC、SCU 看门狗、XADC                     |
-| 诊断     | 使用 BSP `STDOUT_BASEADDRESS` 指向的 PS UART，需为控制台保留该实例 |
-
-具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[zed](ci/zynq7000/zed.hts)
 
 ## 快速开始
 

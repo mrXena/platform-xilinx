@@ -33,24 +33,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: package
+          repository: mrXena/mrX
+          ref: develop
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: mrXena/mrX
-          ref: develop
-          path: framework
+          path: out/package
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12.16'
-          cache: pip
-          cache-dependency-path: |
-            framework/scripts/requirements.txt
-            framework/ci/constraints.txt
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --only-binary=:all: -c framework/ci/constraints.txt -r framework/scripts/requirements.txt
+      - uses: ./.github/actions/setup-ci-python
       - name: Install ARM GCC
         run: |
           sudo apt-get -o Acquire::Retries=5 -o Acquire::https::Timeout=30 update
@@ -59,4 +49,4 @@ jobs:
         shell: bash
         env:
           SDK_FLAGS: ${{ (github.event_name == 'schedule' || inputs.upstream_sdk) && '--upstream-sdk' || '' }}
-        run: python package/ci/run.py --mrx framework --job "${{ matrix.job }}" ${SDK_FLAGS:+"$SDK_FLAGS"}
+        run: python out/package/ci/run.py --mrx . --job "${{ matrix.job }}" ${SDK_FLAGS:+"$SDK_FLAGS"}
